@@ -281,3 +281,11 @@
   - 全部測試通過。
 - 機器人沿用原本取點的角度，自然會畫出有厚度的方塊。
 - Unreal 版還沒移植。
+
+## 2026-11-28 推上 GitHub
+
+- 倉庫：https://github.com/thortsui/Build-and-shoot （分支 `main`）。
+- 使用這台電腦 Git Credential Manager 已存的 GitHub 登入（帳號 thortsui），不需要 `gh auth login`；之後直接 `git push` 就可以。
+- 第一個 commit（293 個檔案）接在倉庫原本的「Initial commit」（只有 README）之後，README 換成本專案的版本。
+- commit 作者設成 `thortsui <thortsui@users.noreply.github.com>`（只設在這個 repo），個人 email 不會公開。
+- `.gitignore` 另外排除了可以重新產生的美術輸出：`Tools/Art/FBX_candy_style_backup/`、`Tools/Art/preview/`、`Tools/Art/guns/preview/`。
