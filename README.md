@@ -218,3 +218,10 @@ UnrealEditor.exe BuildAndShoot.uproject -game -BASShots -BASTouch   # 手機觸�
 | `BASTouch` | 手機觸控：搖桿、滑動轉視角、按鈕配置 |
 | `BASTuning` | 所有數值（讀 `Config/DefaultGame.ini`） |
 | `BASSelfTest` | 自動測試與截圖 |
+
+---
+
+## 修改紀錄（由 Claude 協助修改）
+
+- 2026-11-28：在標題下方置頂「🎮 開始玩」連結表（單人練習網頁、區網連線版、本機連線版）；新增本「修改紀錄」段落。
+- 這個專案的程式與美術都由 Claude 協助製作，每次工作的詳細內容記錄在 `WORKLOG.md`。
