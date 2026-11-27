@@ -225,3 +225,4 @@ UnrealEditor.exe BuildAndShoot.uproject -game -BASShots -BASTouch   # 手機觸�
 
 - 2026-11-28：在標題下方置頂「🎮 開始玩」連結表（單人練習網頁、區網連線版、本機連線版）；新增本「修改紀錄」段落。
 - 這個專案的程式與美術都由 Claude 協助製作，每次工作的詳細內容記錄在 `WORKLOG.md`。
+- 2026-11-28：在 GitHub 倉庫的 Website 欄位填上遊戲連結，倉庫名稱正下方會顯示 🔗 連結（跟 Mobile-shooting-game 一樣）。這是倉庫設定，不是程式改動。
