@@ -1,0 +1,63 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #ffd9ec; font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; color: #3b2440; }
+body { touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#hud { pointer-events: none; }
+.screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #ffd3e6 0%, #fff1d6 55%, #c9f1dc 100%); z-index: 5; padding: 12px; }
+.screen.overlay { background: rgba(30, 10, 40, 0.55); }
+.hidden { display: none !important; }
+.card { background: rgba(255, 255, 255, 0.92); border-radius: 22px; padding: 22px 26px; width: min(380px, 94vw);
+  max-height: 96vh; overflow: auto; box-shadow: 0 10px 40px rgba(120, 40, 90, 0.25); text-align: center; }
+.card.wide { width: min(560px, 96vw); }
+h1 { margin: 0; font-size: 32px; color: #e0438b; letter-spacing: 1px; }
+h2 { margin: 4px 0 12px; color: #e0438b; }
+.sub { margin: 4px 0 16px; color: #8a6a8f; }
+label { display: block; text-align: left; margin: 10px 0; font-size: 15px; color: #6b4a70; }
+input, select { width: 100%; margin-top: 4px; padding: 11px 12px; font-size: 17px; border-radius: 12px; border: 2px solid #f2c3dc;
+  background: #fff; color: #3b2440; outline: none; font-family: inherit; }
+input:focus, select:focus { border-color: #e0438b; }
+button { font-family: inherit; font-size: 17px; padding: 12px 18px; border-radius: 14px; border: none; cursor: pointer;
+  background: #ffe1ef; color: #b0306c; font-weight: bold; margin-top: 8px; }
+button.primary { width: 100%; background: linear-gradient(180deg, #ff6fb0, #e0438b); color: #fff; box-shadow: 0 4px 0 #b52d6d; }
+button.ghost { background: transparent; color: #8a6a8f; font-weight: normal; }
+button:disabled { opacity: 0.5; }
+.row { display: flex; gap: 8px; margin-top: 10px; }
+.row input { margin-top: 8px; text-align: center; letter-spacing: 4px; }
+.row button { white-space: nowrap; }
+.err { color: #d33; min-height: 1.2em; margin: 8px 0 0; }
+.hint { color: #8a6a8f; font-size: 13px; margin: 6px 0; }
+.codeline { font-size: 18px; color: #6b4a70; }
+.codeline b { font-size: 40px; color: #e0438b; letter-spacing: 6px; margin-left: 8px; }
+#players { list-style: none; padding: 0; margin: 12px 0; text-align: left; }
+#players li { padding: 8px 12px; border-radius: 10px; background: #fff4f9; margin: 4px 0; display: flex; justify-content: space-between; }
+#players li .tag { font-size: 12px; color: #fff; background: #e0438b; border-radius: 8px; padding: 2px 8px; margin-left: 6px; }
+#players li .tag.bot { background: #9a8aa0; }
+#players li.me { outline: 2px solid #ffb4d6; }
+#hostCtl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+#hostCtl button { grid-column: 1 / -1; }
+#ranking { width: 100%; border-collapse: collapse; margin: 8px 0; }
+#ranking td, #ranking th { padding: 6px 8px; text-align: left; }
+#ranking th { color: #8a6a8f; font-weight: normal; font-size: 14px; }
+#ranking tr.me td { color: #e0438b; font-weight: bold; }
+#ranking tr.win td:first-child::before { content: "👑 "; }
+
+.pickTitle { margin: 14px 0 6px; color: #6b4a70; font-size: 15px; text-align: left; }
+.gunpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.gunpick button { margin: 0; padding: 7px 6px; font-size: 14px; border-radius: 10px; background: #fff4f9; color: #6b4a70;
+  border: 2px solid transparent; text-align: left; line-height: 1.25; font-weight: normal; }
+.gunpick button b { display: block; color: #b0306c; font-size: 15px; }
+.gunpick button small { color: #9a7fa0; font-size: 11px; }
+.gunpick button.sel { border-color: #e0438b; background: #ffe1ef; }
+.gunpick button .key { float: right; color: #c8a9cf; font-size: 11px; }
+#deathPick { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(760px, 96vw); z-index: 6;
+  background: rgba(255,255,255,0.9); border-radius: 16px; padding: 8px 12px 12px; touch-action: manipulation; }
+#deathPick .pickTitle { margin-top: 2px; }
+.gunpick.small { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+.gunpick.small button { padding: 5px 6px; font-size: 12px; }
+.gunpick.small button b { font-size: 13px; }
+
+/* Offline (single-player) / online sections on the home screen */
+#onlineBox.disabled { opacity: 0.45; }
+.divider { margin: 14px 0 6px; font-size: 13px; color: #9a6a85; text-align: center; letter-spacing: 2px; }
+#btnCreate { width: 100%; margin-bottom: 8px; }

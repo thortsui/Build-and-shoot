@@ -1,0 +1,482 @@
+{
+ "Candy": {
+  "file": "D:\\Documents\\ThorWorkSpace\\Build and shoot\\Web\\client\\models\\Candy.glb",
+  "size": 5942644,
+  "props": {
+   "SM_CandyBiscuit": [
+    3.156,
+    3.18,
+    0.44
+   ],
+   "SM_CandyBlockLav": [
+    6.381,
+    6.44,
+    3.037
+   ],
+   "SM_CandyBlockLemon": [
+    6.381,
+    6.44,
+    3.037
+   ],
+   "SM_CandyBlockMint": [
+    6.381,
+    6.44,
+    3.037
+   ],
+   "SM_CandyBlockSky": [
+    6.381,
+    6.44,
+    3.037
+   ],
+   "SM_CandyCake": [
+    9.377,
+    9.42,
+    1.557
+   ],
+   "SM_CandyCloud": [
+    10.518,
+    5.706,
+    4.584
+   ],
+   "SM_CandyCupcake": [
+    2.086,
+    2.086,
+    1.98
+   ],
+   "SM_CandyDonut": [
+    8.87,
+    8.925,
+    2.8
+   ],
+   "SM_CandyFence": [
+    1.106,
+    5.47,
+    4.51
+   ],
+   "SM_CandyGumdrop": [
+    1.941,
+    1.95,
+    1.054
+   ],
+   "SM_CandyHill": [
+    30.0,
+    30.0,
+    6.0
+   ],
+   "SM_CandyIceCream": [
+    3.994,
+    4.0,
+    13.05
+   ],
+   "SM_CandyLollipop": [
+    4.739,
+    1.22,
+    14.534
+   ],
+   "SM_CandyLollipop2": [
+    5.93,
+    1.22,
+    18.674
+   ],
+   "SM_CandyMarshmallow": [
+    1.02,
+    3.0,
+    1.02
+   ],
+   "SM_CandyRampHigh": [
+    7.966,
+    3.0,
+    3.162
+   ],
+   "SM_CandyRampLow": [
+    5.965,
+    3.0,
+    1.667
+   ],
+   "SM_CandyTile": [
+    4.96,
+    4.96,
+    0.5
+   ]
+  }
+ },
+ "Toy": {
+  "file": "D:\\Documents\\ThorWorkSpace\\Build and shoot\\Web\\client\\models\\Toy.glb",
+  "size": 1397224,
+  "props": {
+   "SM_ToyBall": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "SM_ToyBase": [
+    8.0,
+    8.0,
+    1.58
+   ],
+   "SM_ToyBear": [
+    7.359,
+    6.042,
+    10.5
+   ],
+   "SM_ToyBrick": [
+    2.0,
+    1.0,
+    1.08
+   ],
+   "SM_ToyCrayonBlue": [
+    1.645,
+    1.87,
+    12.2
+   ],
+   "SM_ToyCrayonGreen": [
+    1.645,
+    1.87,
+    12.2
+   ],
+   "SM_ToyCrayonRed": [
+    1.645,
+    1.87,
+    12.2
+   ],
+   "SM_ToyCubeA": [
+    1.09,
+    1.09,
+    1.04
+   ],
+   "SM_ToyCubeB": [
+    1.09,
+    1.09,
+    1.04
+   ],
+   "SM_ToyCubeC": [
+    1.09,
+    1.09,
+    1.04
+   ],
+   "SM_ToyDuck": [
+    7.807,
+    4.875,
+    5.6
+   ],
+   "SM_ToyFence": [
+    0.95,
+    4.96,
+    4.16
+   ],
+   "SM_ToyPad": [
+    3.0,
+    3.0,
+    0.45
+   ],
+   "SM_ToyPlatform": [
+    4.0,
+    10.0,
+    2.58
+   ],
+   "SM_ToyRings": [
+    4.565,
+    4.726,
+    8.6
+   ],
+   "SM_ToyRocket": [
+    3.8,
+    4.234,
+    11.0
+   ],
+   "SM_ToyRoomWall": [
+    1.2,
+    20.0,
+    12.0
+   ],
+   "SM_ToySlide": [
+    5.965,
+    3.0,
+    1.735
+   ],
+   "SM_ToySlideHigh": [
+    7.966,
+    3.0,
+    2.732
+   ],
+   "SM_ToyTile": [
+    5.263,
+    5.286,
+    0.5
+   ],
+   "SM_ToyTop": [
+    3.0,
+    3.0,
+    1.58
+   ],
+   "SM_CandyCloud": [
+    10.518,
+    5.706,
+    4.584
+   ]
+  }
+ },
+ "Ice": {
+  "file": "D:\\Documents\\ThorWorkSpace\\Build and shoot\\Web\\client\\models\\Ice.glb",
+  "size": 455484,
+  "props": {
+   "SM_IceBlock": [
+    1.04,
+    2.04,
+    1.1
+   ],
+   "SM_IceCrystals": [
+    2.252,
+    2.51,
+    3.552
+   ],
+   "SM_IceFence": [
+    1.208,
+    5.04,
+    4.04
+   ],
+   "SM_IceFloe": [
+    3.0,
+    3.0,
+    0.425
+   ],
+   "SM_IceIgloo": [
+    4.0,
+    4.77,
+    2.15
+   ],
+   "SM_IceMountain": [
+    34.641,
+    40.0,
+    30.05
+   ],
+   "SM_IcePine": [
+    3.695,
+    4.267,
+    8.48
+   ],
+   "SM_IcePlateau": [
+    12.1,
+    5.38,
+    2.005
+   ],
+   "SM_IceRamp": [
+    5.943,
+    3.09,
+    2.1
+   ],
+   "SM_IceSnowman": [
+    1.179,
+    1.27,
+    2.65
+   ],
+   "SM_IceTile": [
+    4.96,
+    4.96,
+    0.5
+   ],
+   "SM_CandyCloud": [
+    10.518,
+    5.706,
+    4.584
+   ]
+  }
+ },
+ "Beach": {
+  "file": "D:\\Documents\\ThorWorkSpace\\Build and shoot\\Web\\client\\models\\Beach.glb",
+  "size": 736760,
+  "props": {
+   "SM_BeachBall": [
+    1.2,
+    1.2,
+    1.2
+   ],
+   "SM_BeachCastle": [
+    2.0,
+    2.06,
+    2.3
+   ],
+   "SM_BeachFence": [
+    1.0,
+    5.25,
+    4.6
+   ],
+   "SM_BeachFloat": [
+    2.543,
+    2.561,
+    0.742
+   ],
+   "SM_BeachIsland": [
+    32.562,
+    26.63,
+    12.0
+   ],
+   "SM_BeachLighthouse": [
+    3.464,
+    4.0,
+    21.8
+   ],
+   "SM_BeachPalm": [
+    7.622,
+    7.818,
+    8.438
+   ],
+   "SM_BeachPier": [
+    14.0,
+    3.296,
+    1.95
+   ],
+   "SM_BeachPierRamp": [
+    5.971,
+    3.05,
+    1.493
+   ],
+   "SM_BeachPool": [
+    10.2,
+    10.2,
+    0.65
+   ],
+   "SM_BeachRaft": [
+    3.0,
+    3.0,
+    0.6
+   ],
+   "SM_BeachSlide": [
+    8.954,
+    3.0,
+    3.323
+   ],
+   "SM_BeachSurfA": [
+    0.609,
+    0.16,
+    2.3
+   ],
+   "SM_BeachSurfB": [
+    0.609,
+    0.16,
+    2.3
+   ],
+   "SM_BeachTile": [
+    4.96,
+    4.96,
+    0.5
+   ],
+   "SM_BeachTower": [
+    5.2,
+    5.2,
+    6.5
+   ],
+   "SM_BeachUmbrella": [
+    2.944,
+    3.4,
+    2.745
+   ],
+   "SM_BeachUmbrella2": [
+    2.944,
+    3.4,
+    2.745
+   ],
+   "SM_CandyCloud": [
+    10.518,
+    5.706,
+    4.584
+   ]
+  }
+ },
+ "Factory": {
+  "file": "D:\\Documents\\ThorWorkSpace\\Build and shoot\\Web\\client\\models\\Factory.glb",
+  "size": 1537760,
+  "props": {
+   "SM_FacBarrel": [
+    0.97,
+    0.98,
+    1.1
+   ],
+   "SM_FacBoiler": [
+    5.22,
+    5.25,
+    7.5
+   ],
+   "SM_FacCatwalk": [
+    28.087,
+    2.02,
+    1.515
+   ],
+   "SM_FacChimney": [
+    3.596,
+    3.6,
+    22.8
+   ],
+   "SM_FacCog": [
+    1.825,
+    1.2,
+    1.869
+   ],
+   "SM_FacCrate": [
+    1.04,
+    1.04,
+    1.04
+   ],
+   "SM_FacFence": [
+    1.481,
+    5.04,
+    4.25
+   ],
+   "SM_FacGearPlatform": [
+    9.69,
+    9.69,
+    1.03
+   ],
+   "SM_FacLift": [
+    3.0,
+    3.0,
+    0.43
+   ],
+   "SM_FacPipe": [
+    0.831,
+    3.0,
+    1.096
+   ],
+   "SM_FacPlatform": [
+    6.139,
+    6.25,
+    3.0
+   ],
+   "SM_FacRamp": [
+    7.972,
+    3.05,
+    3.189
+   ],
+   "SM_FacRampLow": [
+    4.971,
+    2.9,
+    0.994
+   ],
+   "SM_FacShed": [
+    14.0,
+    10.2,
+    9.486
+   ],
+   "SM_FacSteam": [
+    5.646,
+    5.619,
+    6.049
+   ],
+   "SM_FacTile": [
+    4.96,
+    4.96,
+    0.545
+   ],
+   "SM_FacWallGear": [
+    9.38,
+    9.38,
+    0.9
+   ],
+   "SM_CandyCloud": [
+    10.518,
+    5.706,
+    4.584
+   ]
+  }
+ }
+}

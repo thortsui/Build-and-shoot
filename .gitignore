@@ -1,0 +1,16 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+*.sln
+*.VC.db
+Web/node_modules/
+.playwright-mcp/
+Web/.playwright-mcp/
+Web/dist-offline/
+# Regenerable art outputs (rebuild with the Blender scripts)
+Tools/Art/FBX_candy_style_backup/
+Tools/Art/preview/
+Tools/Art/guns/preview/
+__pycache__/

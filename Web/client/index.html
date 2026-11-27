@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ff9ec9">
+<title>BuildAndShoot</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<canvas id="hud"></canvas>
+
+<!-- Home: name + create / join -->
+<section id="home" class="screen">
+  <div class="card">
+    <h1>BuildAndShoot</h1>
+    <p class="sub">畫牆射擊 · 網頁版</p>
+    <label>你的名字<input id="name" maxlength="12" autocomplete="off" placeholder="最多 12 個字"></label>
+    <button id="btnSolo" class="primary">單人練習（不用連線，跟機器人打）</button>
+    <div id="onlineBox">
+      <div class="divider">連線對戰</div>
+      <button id="btnCreate">開新房間</button>
+      <div class="row">
+        <input id="code" inputmode="numeric" maxlength="4" placeholder="房號" autocomplete="off">
+        <button id="btnJoin">加入</button>
+      </div>
+    </div>
+    <p id="homeErr" class="err"></p>
+    <p id="netState" class="hint"></p>
+  </div>
+</section>
+
+<!-- Waiting room -->
+<section id="lobby" class="screen hidden">
+  <div class="card wide">
+    <div class="codeline hidden" id="soloTitle"><b>單人練習</b></div>
+    <div id="codeBox">
+      <div class="codeline">房號 <b id="roomCode">----</b></div>
+      <p class="hint">把房號告訴朋友，連同一個 Wi-Fi 打開同一個網址就能加入</p>
+    </div>
+    <ul id="players"></ul>
+    <div class="pickTitle">選擇你的槍</div>
+    <div class="gunpick" id="lobbyGuns"></div>
+    <div id="hostCtl">
+      <label>機器人數量
+        <select id="botCount"></select>
+      </label>
+      <label>地圖
+        <select id="mapSel">
+          <option value="Random">隨機</option>
+          <option value="Candy">糖果樂園</option>
+          <option value="Toy">玩具積木房</option>
+          <option value="Ice">冰雪王國</option>
+          <option value="Beach">海灘水上樂園</option>
+          <option value="Factory">蒸氣齒輪工廠</option>
+        </select>
+      </label>
+      <button id="btnStart" class="primary">開始</button>
+    </div>
+    <p id="guestInfo" class="hint"></p>
+    <button id="btnLeave" class="ghost">離開房間</button>
+  </div>
+</section>
+
+<!-- Loading the map -->
+<section id="loading" class="screen hidden"><div class="card"><p id="loadText">載入地圖中…</p></div></section>
+
+<!-- Paused (desktop, pointer released) -->
+<section id="paused" class="screen hidden overlay">
+  <div class="card">
+    <p>點一下畫面繼續</p>
+    <button id="btnResume" class="primary">繼續</button>
+    <button id="btnQuit" class="ghost">離開房間</button>
+  </div>
+</section>
+
+<!-- Results -->
+<section id="results" class="screen hidden overlay">
+  <div class="card wide">
+    <h2 id="winner"></h2>
+    <table id="ranking"></table>
+    <p id="resultsHint" class="hint"></p>
+  </div>
+</section>
+
+<!-- Gun picker while dead / before the first spawn when joining mid-match -->
+<section id="deathPick" class="hidden">
+  <div class="pickTitle" id="deathPickTitle">下一條命用哪把槍？</div>
+  <div class="gunpick small" id="deathGuns"></div>
+  <button id="btnGo" class="primary hidden">出發</button>
+</section>
+
+<!-- Phone held upright -->
+<section id="rotate" class="screen hidden"><div class="card"><p>請把手機橫過來玩</p></div></section>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

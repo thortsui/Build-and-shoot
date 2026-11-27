@@ -1,0 +1,15 @@
+{
+  "name": "buildandshoot-web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "BuildAndShoot web version: Three.js client + Node.js server",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node test/run.js && node test/results_test.js && node test/server_test.js"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "ws": "^8.18.0"
+  }
+}
