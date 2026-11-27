@@ -289,3 +289,35 @@
 - 第一個 commit（293 個檔案）接在倉庫原本的「Initial commit」（只有 README）之後，README 換成本專案的版本。
 - commit 作者設成 `thortsui <thortsui@users.noreply.github.com>`（只設在這個 repo），個人 email 不會公開。
 - `.gitignore` 另外排除了可以重新產生的美術輸出：`Tools/Art/FBX_candy_style_backup/`、`Tools/Art/preview/`、`Tools/Art/guns/preview/`。
+
+## 2026-11-28 各專案的 GitHub 連結整理、工作區共用規則
+
+- 使用者要求：
+  - 每個上了 GitHub 的專案，標題正下方都要有遊戲連結，範例是 Mobile-shooting-game。
+  - README 一定要寫修改紀錄。
+- 範圍：thortsui 名下的 Build-and-shoot、chess、words-memorized-game、Mobile-shooting-game。
+  - Minecraft-helper、gamer-AI 使用者說不動。
+  - 其他資料夾裡的是別人的工具（MCP、ComfyUI），不處理。
+- README：
+  - chess、words-memorized-game 的標題下加了「🎮 立即遊玩」；words 標題後面補上遊戲名稱「單字魂」。
+  - 三個專案（含本專案）的 README 最後都新增「修改紀錄（由 Claude 協助修改）」。
+- 倉庫 Website 欄位（GitHub 頁面上標題正下方的 🔗）：使用者執行 `gh auth login` 後，用 `gh repo edit --homepage` 設定：
+  - chess、words-memorized-game：各自的 GitHub Pages 網址。
+  - Build-and-shoot：claude.ai 私人單人練習連結（使用者選擇不開 GitHub Pages）。
+- Mobile-shooting-game：
+  - 倉庫已改名，網頁 https://thortsui.github.io/Mobile-shooting-game/ 正常。
+  - 它的 README 裡「立即遊玩」還是舊名稱 `Moblie-...`，會 404。
+  - 那個專案停在 feature 分支，還有沒提交的改動，可能有別的 Claude 在用，所以沒動，只告訴使用者。
+- 新增 `D:\Documents\ThorWorkSpace\CLAUDE.md`（所有子專案都會讀到）：
+  - 回答和 commit 訊息一律繁體中文。
+  - 上 GitHub 的專案要設 Website 欄位，README 標題下要放「立即遊玩」。
+  - README 必須寫修改紀錄。
+  - push 用電腦已存的登入；只提交自己改的檔案。
+- `gh` 已登入 thortsui（存在 keyring），之後不用再登入。
+
+### 目前整體待辦（下次開始時看這裡）
+- 地圖：用 Gemini 為 5 張地圖產生低多邊形參考圖，再照圖調整。需要用到螢幕和 Chrome，要先問使用者螢幕是否空著。
+- 在瀏覽器實際確認：最終 11 把槍的第一人稱和開鏡、方塊式畫牆的預覽效果。
+- Unreal 版要移植：槍、新地圖、方塊畫牆、按住放開操作、血量和機器人數值（ini 已共用）。
+- 角色模型：Gemini 參考圖 → 建模。
+- 手機槍戰 README 裡的舊名稱連結：等使用者決定要不要改。
