@@ -363,10 +363,9 @@
   - `'st'` 多送 `rl`（換彈進度）、`sp`（衝刺）；伺服器快照多帶 `v`、`g`、`sp`、`rl`，機器人也有動畫。
   - 除錯檢視頁：`client/avatar_test.html`，例如 `?view=tp&modes=idle,walk,run,sprint`、`?view=fp&fp=reload`。
 - 測試全部通過；`build-offline.js` 正常。
-- 離線版的 artifact 重新發布被自動權限擋下，要等使用者同意後再發布：`Web/dist-offline/page.html`，`files` 列出所有檔案，`avatar_test.*` 不要放。
+- 離線版已發布第 6 版（同一個連結）。發布方式：`Web/dist-offline/page.html`，`files` 列出所有檔案，`avatar_test.*` 不要放。
 
 ### 待辦
-- 重新發布單人練習連結。
 - 地圖 agent 的建議：粉彩地板偏白，可以把 `HemisphereLight` 強度降到約 0.4 × skyIntensity，或改用 `NeutralToneMapping`，要實際比較過再決定。
 - 人物可以再調：
   - 被打中的反應（伺服器沒有廣播誰被打中）。
