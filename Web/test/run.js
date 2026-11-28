@@ -234,6 +234,17 @@ for (const theme of THEMES) {
   check('aiming down sights shrinks spread', c.spreadDeg() < hip * 0.5, `${hip.toFixed(2)} -> ${c.spreadDeg().toFixed(2)}`);
   c.inputMove(0, 1); run(c, 1.5, 21);
   check('aiming slows you to 60%', Math.abs(Math.hypot(c.vel.x, c.vel.y) - 450 * 0.6) < 5, Math.hypot(c.vel.x, c.vel.y).toFixed(0));
+  // Aim is a toggle (2026-11-28): sprinting lowers it for a while, it comes back afterwards; only death ends it.
+  c = mk('AR'); c.inputToggleAim(); run(c, 0.5);
+  check('aim toggle: one press stays aimed', c.aimHeld && c.aim === 1);
+  c.inputMove(0, 1); c.inputSprint(true); run(c, 1.5, 22);
+  check('aim toggle: sprint still works and pauses aim', c.isSprinting() && c.aim === 0 && c.aimPaused() && Math.abs(Math.hypot(c.vel.x, c.vel.y) - 700) < 5, Math.hypot(c.vel.x, c.vel.y).toFixed(0));
+  c.inputSprint(false); run(c, 0.5, 24);
+  check('aim toggle: aim comes back after sprinting', c.aim === 1 && !c.aimPaused());
+  c.inputToggleAim(); run(c, 0.5, 25);
+  check('aim toggle: second press stops aiming', !c.aimHeld && c.aim === 0);
+  c.inputToggleAim(); c.spawn(c.pos, 0, 26);
+  check('aim toggle: respawn resets it', !c.aimHeld);
   c = mk('LMG'); c.inputMove(0, 1); run(c, 1.5);
   check('LMG walks at 88%', Math.abs(Math.hypot(c.vel.x, c.vel.y) - 450 * 0.88) < 5, Math.hypot(c.vel.x, c.vel.y).toFixed(0));
   const { damageFor } = await import('../shared/character.js');

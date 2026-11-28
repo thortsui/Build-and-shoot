@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar test</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{width:100%;height:100%;display:block}
+#info{position:fixed;left:8px;top:6px;color:#fff;font:13px sans-serif;text-shadow:0 0 3px #000;white-space:pre}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<!-- Debug page for the character rig (not linked from the game). Params: see avatar_test.js -->
+<canvas id="view"></canvas>
+<div id="info"></div>
+<script type="module" src="./avatar_test.js"></script>
+</body>
+</html>

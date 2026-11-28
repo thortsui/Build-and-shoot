@@ -227,3 +227,84 @@ def export_fbx(ob, path):
                              mesh_smooth_type='FACE', colors_type='SRGB', use_mesh_modifiers=True,
                              add_leaf_bones=False, bake_anim=False, axis_forward='X', axis_up='Z')
     ob.location = old
+
+
+# ---------------------------------------------------------------------------------------------
+# 2026-11-28 map look upgrade helpers (faceted low-poly shapes; one flat colour per face)
+# ---------------------------------------------------------------------------------------------
+def paint_faces(ob, colors):
+    """colors[i] = '#hex' for polygon i (in creation order)."""
+    me = ob.data
+    if COL in me.color_attributes:
+        me.color_attributes.remove(me.color_attributes[COL])
+    a = me.color_attributes.new(COL, 'BYTE_COLOR', 'CORNER')
+    for poly in me.polygons:
+        c = srgb(colors[min(poly.index, len(colors) - 1)])
+        for li in poly.loop_indices:
+            a.data[li].color_srgb = c
+    me.color_attributes.active_color = a
+    return ob
+
+
+def sweep(name, coll, pts, radius, color_fn, sides=8, caps=True, radii=None):
+    """Tube along a polyline (parallel-transported frame, so hooks and arcs do not twist).
+    color_fn(i) -> colour of the segment between pts[i] and pts[i+1] (caps use the end segments)."""
+    pts = [Vector(p) for p in pts]
+    n = len(pts)
+    bm = bmesh.new()
+    rings, u_prev = [], None
+    for i, p in enumerate(pts):
+        t = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
+        if u_prev is None:
+            ref = Vector((0, 0, 1)) if abs(t.z) < 0.9 else Vector((1, 0, 0))
+            u = t.cross(ref).normalized()
+        else:
+            u = (u_prev - t * u_prev.dot(t)).normalized()
+        w = t.cross(u)
+        u_prev = u
+        r = radii[i] if radii else radius
+        rings.append([bm.verts.new(p + (u * math.cos(2 * math.pi * k / sides) + w * math.sin(2 * math.pi * k / sides)) * r)
+                      for k in range(sides)])
+    cols = []
+    for i in range(n - 1):
+        for k in range(sides):
+            bm.faces.new((rings[i][k], rings[i][(k + 1) % sides], rings[i + 1][(k + 1) % sides], rings[i + 1][k]))
+            cols.append(color_fn(i))
+    if caps:
+        bm.faces.new(list(reversed(rings[0])))
+        cols.append(color_fn(0))
+        bm.faces.new(rings[-1])
+        cols.append(color_fn(n - 2))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = _obj_from_bm(bm, name, coll)
+    return paint_faces(ob, cols)
+
+
+def ico(name, coll, radius, center, color, scale=(1, 1, 1), subdiv=1, jitter=0.0, seed=0, flat_bottom=None):
+    """Faceted icosphere (clouds, rocks, snow lumps). jitter = random radial noise (fraction of radius).
+    flat_bottom: clamp vertices below this local z (before scale) to it."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=subdiv, radius=radius)
+    for v in bm.verts:
+        if jitter:
+            v.co *= 1.0 + rng.uniform(-jitter, jitter)
+        if flat_bottom is not None and v.co.z < flat_bottom:
+            v.co.z = flat_bottom
+        v.co = Vector((v.co.x * scale[0], v.co.y * scale[1], v.co.z * scale[2])) + Vector(center)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    ob = _obj_from_bm(bm, name, coll)
+    return paint(ob, color)
+
+
+def crystal(name, coll, r, h, color, tip=0.32, sides=6, loc=(0, 0, 0), rot=(0, 0, 0), tip_color=None):
+    """Hexagonal ice crystal: prism with a pointed pyramid tip, base at z=0 (before loc/rot)."""
+    body = cyl(name, coll, r, h * (1 - tip), (0, 0, h * (1 - tip) / 2), color, verts=sides * 5)
+    cap = cyl(name, coll, r, h * tip, (0, 0, h * (1 - tip) + h * tip / 2), tip_color or color, verts=sides * 5, radius2=0.0)
+    for o in (body, cap):
+        transform(o, loc=loc, rot=rot)
+    return [body, cap]
+
+
+def box(name, coll, size, center, color):
+    return rbox(name, coll, size, center, 0.0, color)

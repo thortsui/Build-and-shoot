@@ -1,6 +1,6 @@
 // 2D HUD on a canvas, laid out like ABASHUD (1080p reference, scaled to the screen height).
 
-import { touchLayout } from './input.js';
+import { gearBox } from './input.js';
 
 const FONT = '"Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif';
 
@@ -48,8 +48,9 @@ export class Hud {
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const W = this.W, H = this.H, CX = W / 2, CY = H / 2;
     const S = (this.S = H / 1080);
-    const T = s.T, me = s.me, now = s.now, touch = s.touch;
+    const T = s.T, me = s.me, now = s.now, touch = s.touch, ctl = s.controls;
     if (!me) return;
+    const key = (a) => (ctl && ctl.label ? ctl.label(a) : a);
 
     if (!me.dead) {
       // Scope for the sniper and marksman rifle when fully aimed.
@@ -81,7 +82,7 @@ export class Hud {
         if (r) {
           const ok = r.valid;
           this.text(`寬 ${(r.sx / 100).toFixed(1)} × 高 ${(r.sy / 100).toFixed(1)} × 厚 ${(r.thick / 100).toFixed(1)} 公尺`, CX, CY + 46 * S, ok ? '#fff' : 'rgb(255,128,102)', 20, true);
-          this.text(ok ? (touch ? '放開「畫牆」生成' : '放開右鍵（或再按一次）生成') : '斜著拉大一點（同時往上下和左右）', CX, CY + 72 * S, 'rgba(255,255,255,0.75)', 14, true);
+          this.text(ok ? (touch ? '放開「畫牆」生成' : `放開${key('wall')}（或再按一次）生成`) : '斜著拉大一點（同時往上下和左右）', CX, CY + 72 * S, 'rgba(255,255,255,0.75)', 14, true);
         }
       }
 
@@ -95,7 +96,7 @@ export class Hud {
       }
 
       if (me.drawing) {
-        this.text(touch ? '畫牆中　按住畫牆鍵拖動轉頭拉大小，放開生成　開火鍵：取消並開槍' : '畫牆中　按住右鍵轉頭拉大小，放開生成　左鍵：取消並開槍',
+        this.text(touch ? '畫牆中　按住畫牆鍵拖動轉頭拉大小，放開生成　開火鍵：取消並開槍' : `畫牆中　按住${key('wall')}轉頭拉大小，放開生成　${key('fire')}：取消並開槍`,
           CX, H - 190 * S, 'rgb(204,235,255)', 20, true);
       }
 
@@ -113,10 +114,17 @@ export class Hud {
         this.rect(AX, AY, 220 * S * me.reloadProgress(now), 22 * S, 'rgba(255,217,77,0.9)');
       } else {
         this.text(`${me.ammo} / ∞`, AX, AY - 42 * S, me.ammo <= Math.max(1, Math.round(me.W.Mag / 6)) ? 'rgb(255,102,77)' : '#fff', 30);
-        if (!touch) this.text('R 換彈', AX, H - 66 * S, '#ccc', 16);
+        if (!touch) this.text(`${key('reload')} 換彈`, AX, H - 66 * S, '#ccc', 16);
       }
       this.text(s.gunName, AX, touch ? AY + 30 * S : AY - 78 * S, 'rgba(255,255,255,0.85)', 18);
-      if (!touch) this.text('按住中鍵或 E 開鏡', 40 * S, H - 150 * S, 'rgba(255,255,255,0.45)', 14);
+      // Aim toggle (user decision 2026-11-28): on until pressed again; sprint / slide / drawing only pause it.
+      const paused = me.aimHeld && me.aimPaused();
+      const why = me.drawing ? '畫牆中' : me.sliding ? '滑鏟中' : '衝刺中';
+      if (!touch) {
+        if (!me.aimHeld) this.text(`${key('aim')} 瞄準（按一下切換）`, 40 * S, H - 150 * S, 'rgba(255,255,255,0.45)', 14);
+        else if (paused) this.text(`瞄準暫停（${why}，結束後自動恢復）`, 40 * S, H - 150 * S, 'rgb(255,217,102)', 16);
+        else this.text(`瞄準中（${key('aim')} 取消）`, 40 * S, H - 150 * S, 'rgb(128,220,255)', 16);
+      } else if (paused) this.text(`瞄準暫停（${why}）`, CX, H - 150 * S, 'rgb(255,217,102)', 18, true);
       if (me.isSpawnProtected(now)) this.text('重生保護中（開槍解除）', CX, H - 240 * S, 'rgb(153,255,179)', 20, true);
     } else {
       this.rect(0, 0, W, H, 'rgba(0,0,0,0.35)');
@@ -125,10 +133,15 @@ export class Hud {
     }
 
     this.text(`擊殺 ${s.kills}　死亡 ${s.deaths}　（${T.KillsToWin} 殺獲勝）`, 40 * S, 30 * S, '#fff', 24);
-    if (!touch) this.text('Tab 排行榜　Esc 暫停', 40 * S, 66 * S, '#bfbfbf', 14);
-    const rx = W - 40 * S - (touch ? 150 * S : 0);
-    this.text(s.code ? `房號 ${s.code}` : '單人練習', rx, 30 * S, 'rgba(255,255,255,0.75)', 18, 'right');
-    if (s.ping != null && s.code) this.text(`${Math.round(s.ping)} ms`, rx, 56 * S, 'rgba(255,255,255,0.55)', 14, 'right');
+    if (!touch) this.text(`${key('score')} 排行榜　Esc 暫停／設定`, 40 * S, 66 * S, '#bfbfbf', 14);
+    const room = (s.code ? `房號 ${s.code}` : '單人練習') + (s.ping != null && s.code ? `　${Math.round(s.ping)} ms` : '');
+    if (touch) {
+      // Phones: the top-right holds ammo, the gear and the score button; the room line goes under the health bar.
+      this.text(room, 40 * S, 150 * S + 34 * S, 'rgba(255,255,255,0.75)', 14);
+    } else {
+      const gb = gearBox(W, H); // right-aligned, left of the settings (gear) button
+      this.text(room, gb.x - 14, gb.y + gb.size / 2 - 11, 'rgba(255,255,255,0.75)', 18, 'right');
+    }
 
     // Messages (top centre).
     let my = 110 * S;
@@ -141,31 +154,47 @@ export class Hud {
       my += 32 * S;
     }
 
-    if (touch && !me.dead) this.drawTouch(s);
+    if (touch && (!me.dead || (ctl && ctl.editSpec))) this.drawTouch(s);
     if (s.scoreboard) this.drawScoreboard(s);
   }
 
   drawTouch(s) {
     const ctl = s.controls;
-    const L = touchLayout(this.W, this.H);
-    const base = ctl.stickCenter && ctl.stickFinger !== null ? ctl.stickCenter : L.stickHome;
-    const v = ctl.stickValue;
+    const L = ctl.layout(); // the same layout the touch hit test uses (saved, or being edited)
+    const editing = !!ctl.editSpec;
+    const g = this.g;
+    g.globalAlpha = L.opacity;
+    const live = !editing && ctl.stickCenter && ctl.stickFinger !== null;
+    const base = live ? ctl.stickCenter : L.stickHome;
+    const v = editing ? { x: 0, y: 0 } : ctl.stickValue;
     this.disc(base.x, base.y, L.stickRadius, 'rgba(0,0,0,0.25)');
     this.ring(base.x, base.y, L.stickRadius, 'rgba(255,255,255,0.45)', 2);
     this.ring(base.x, base.y, L.stickRadius * s.T.TouchSprintThreshold, 'rgba(255,255,255,0.15)', 1);
     this.disc(base.x + v.x * L.stickRadius, base.y - v.y * L.stickRadius, L.stickRadius * 0.42,
-      ctl.stickSprint ? 'rgba(255,204,77,0.75)' : 'rgba(255,255,255,0.55)');
-    if (ctl.stickSprint) this.text('衝刺', base.x, base.y - L.stickRadius - 40 * L.scale - 20 * L.scale, 'rgb(255,217,102)', 20, true);
+      ctl.stickSprint && !editing ? 'rgba(255,204,77,0.75)' : 'rgba(255,255,255,0.55)');
+    if (ctl.stickSprint && !editing) this.text('衝刺', base.x, base.y - L.stickRadius - 40 * L.scale - 20 * L.scale, 'rgb(255,217,102)', 20, true);
+    if (editing) {
+      g.globalAlpha = 1;
+      this.text('移動', base.x, base.y - 12 * Math.max(L.scale, 0.6), 'rgba(255,255,255,0.95)', 18, true);
+      if (ctl.editSel === 'stick') this.ring(base.x, base.y, L.stickRadius + 5, 'rgb(255,217,77)', 4);
+      g.globalAlpha = L.opacity;
+    }
+    const me = s.me;
     for (const b of L.buttons) {
-      const down = ctl.isDown(b.id);
+      const down = !editing && ctl.isDown(b.id);
       let fill = `rgba(0,0,0,${down ? 0.5 : 0.3})`;
       if (b.id === 'fire') fill = `rgba(204,38,26,${down ? 0.65 : 0.4})`;
-      if (b.id === 'wall' && s.me.drawing) fill = 'rgba(77,153,255,0.6)';
+      if (b.id === 'wall' && me.drawing && !editing) fill = 'rgba(77,153,255,0.6)';
+      const aimOn = b.id === 'aim' && me.aimHeld && !editing;
+      if (aimOn) fill = me.aimPaused() ? 'rgba(200,160,40,0.55)' : 'rgba(40,170,255,0.65)';
       this.disc(b.x, b.y, b.r, fill);
-      this.ring(b.x, b.y, b.r, `rgba(255,255,255,${down ? 0.9 : 0.5})`, 2);
-      const size = b.r > 100 * L.scale ? 30 : b.r > 70 * L.scale ? 24 : 18;
+      this.ring(b.x, b.y, b.r, aimOn ? 'rgba(200,240,255,1)' : `rgba(255,255,255,${down ? 0.9 : 0.5})`, aimOn ? 3.5 : 2);
+      const size = Math.max(14, Math.min(34, (b.r / L.scale) * 0.26));
       this.text(b.label, b.x, b.y - size * 0.65 * L.scale, 'rgba(255,255,255,0.95)', size, true);
+      if (aimOn) this.text(me.aimPaused() ? '暫停' : '開', b.x, b.y + b.r * 0.32, 'rgba(255,255,255,0.95)', 13, true);
+      if (editing && ctl.editSel === b.id) { g.globalAlpha = 1; this.ring(b.x, b.y, b.r + 5, 'rgb(255,217,77)', 4); g.globalAlpha = L.opacity; }
     }
+    g.globalAlpha = 1;
   }
 
   drawScoreboard(s) {

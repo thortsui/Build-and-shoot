@@ -61,3 +61,38 @@ button:disabled { opacity: 0.5; }
 #onlineBox.disabled { opacity: 0.45; }
 .divider { margin: 14px 0 6px; font-size: 13px; color: #9a6a85; text-align: center; letter-spacing: 2px; }
 #btnCreate { width: 100%; margin-bottom: 8px; }
+
+/* Settings: gear button (top-right of the match screen), panel, key list, touch layout editor */
+#btnSettings { position: fixed; top: 10px; right: 10px; width: 48px; height: 48px; z-index: 7; margin: 0; padding: 6px;
+  border-radius: 14px; background: rgba(0, 0, 0, 0.35); color: #fff; border: 2px solid rgba(255, 255, 255, 0.55);
+  display: flex; align-items: center; justify-content: center; touch-action: manipulation; }
+#btnSettings svg { width: 100%; height: 100%; }
+#btnSettings:active { background: rgba(0, 0, 0, 0.55); }
+#settings { z-index: 8; }
+#settings .card { text-align: left; }
+#settings h2 { text-align: center; }
+#bindList { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+.bindRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; }
+.bindRow span { color: #6b4a70; font-size: 15px; }
+.bindRow button { margin: 0; min-width: 120px; padding: 7px 10px; font-size: 14px; background: #fff4f9; border: 2px solid #f2c3dc; color: #6b4a70; }
+.bindRow button.capturing { border-color: #e0438b; background: #ffe1ef; color: #b0306c; font-size: 12px; }
+#setNote { min-height: 1.2em; }
+#setNote.warn { color: #d33; }
+#btnEditTouch, #btnKeysReset { width: 100%; }
+@media (max-width: 560px) { #bindList { grid-template-columns: 1fr; } }
+@media (max-height: 480px) {
+  #teBar { width: min(400px, 56vw); padding: 3px 10px; }
+  .teRow { margin: 1px 0; font-size: 12px; }
+  .teRow button { padding: 4px 10px; font-size: 13px; }
+}
+#touchEdit { position: fixed; inset: 0; z-index: 8; }
+#teLayer { position: absolute; inset: 0; touch-action: none; background: rgba(30, 10, 40, 0.25); }
+#teBar { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); width: min(460px, 70vw);
+  background: rgba(255, 255, 255, 0.92); border-radius: 14px; padding: 6px 12px; box-shadow: 0 6px 24px rgba(120, 40, 90, 0.25); }
+#teBar.bottom { top: auto; bottom: 8px; }
+.teRow { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 14px; color: #6b4a70; }
+.teRow b { flex: 1; color: #b0306c; }
+.teRow input[type=range] { flex: 1; margin: 0; padding: 0; border: none; }
+.teRow span { min-width: 3.2em; text-align: right; }
+.teRow button { margin: 0; padding: 6px 12px; font-size: 14px; }
+.teRow button.primary { width: auto; flex: 1; }

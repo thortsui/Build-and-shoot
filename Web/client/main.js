@@ -4,6 +4,7 @@
 import { Renderer, THREE } from './render.js';
 import { Controls, isTouchDevice } from './input.js';
 import { Hud } from './hud.js';
+import { Settings } from './settings.js';
 import { Character } from './shared/character.js';
 import { World } from './shared/physics.js';
 import { getMap, THEME_NAMES } from './shared/maps.js';
@@ -26,6 +27,7 @@ class App {
     this.renderer = new Renderer($('view'), this.touch);
     this.hud = new Hud($('hud'));
     this.controls = new Controls($('view'), this);
+    this.settings = new Settings(this); // gear button: key bindings / touch layout
     this.ws = null;          // WebSocket to the home server (null when there is none)
     this.link = null;        // what send() talks to: the WebSocket, or a LocalLink in offline mode
     this.offline = false;    // single-player mode running entirely in this browser
@@ -437,7 +439,8 @@ class App {
       }
       let r = this.remotes.get(c.id);
       if (!r) { r = { snaps: [] }; this.remotes.set(c.id, r); }
-      r.snaps.push({ t, pos: unpack(c.p), yaw: c.y, pitch: c.pi, cr: !!c.cr, dead: !!c.dead, pr: !!c.pr, w: c.w, col: c.col, ad: !!c.ad });
+      r.snaps.push({ t, pos: unpack(c.p), yaw: c.y, pitch: c.pi, cr: !!c.cr, dead: !!c.dead, pr: !!c.pr, w: c.w, col: c.col, ad: !!c.ad,
+        vel: c.v ? unpack(c.v) : null, g: c.g == null ? 1 : c.g, sl: !!c.sl, sp: !!c.sp, rl: c.rl || 0 });
       if (r.snaps.length > 30) r.snaps.shift();
     }
   }
@@ -452,7 +455,14 @@ class App {
         const a = s[i], b = s[i + 1];
         if (!b || a.dead || b.dead) return a;
         const k = (t - a.t) / Math.max(1e-3, b.t - a.t);
-        return { pos: vlerp(a.pos, b.pos, k), yaw: a.yaw + normAxis(b.yaw - a.yaw) * k, pitch: a.pitch + (b.pitch - a.pitch) * k, cr: b.cr, dead: false, pr: b.pr, w: b.w, col: b.col, ad: b.ad };
+        const pos = vlerp(a.pos, b.pos, k);
+        // Crouch changes move the capsule centre (feet stay): interpolate the feet so the body does not pop.
+        if (a.cr !== b.cr) {
+          const ha = a.cr ? SHAPE.crouchHalf : SHAPE.standHalf, hb = b.cr ? SHAPE.crouchHalf : SHAPE.standHalf;
+          pos.z = (a.pos.z - ha) + ((b.pos.z - hb) - (a.pos.z - ha)) * k + hb;
+        }
+        return { pos, yaw: a.yaw + normAxis(b.yaw - a.yaw) * k, pitch: a.pitch + (b.pitch - a.pitch) * k, cr: b.cr, dead: false, pr: b.pr, w: b.w, col: b.col, ad: b.ad,
+          vel: a.vel && b.vel ? vlerp(a.vel, b.vel, k) : null, g: b.g, sl: b.sl, sp: b.sp, rl: b.rl ? a.rl + (b.rl - a.rl) * k : 0 };
       }
     }
     return s[s.length - 1];
@@ -564,6 +574,7 @@ class App {
     const w = this.wall();
     const ends = (m.e || []).map(unpack);
     const kinds = { c: 'char', w: 'wall', m: 'map', n: 'none' };
+    this.renderer.charFired(m.id); // recoil kick on their model
     let muzzle = null;
     if (r) {
       const st = this.remoteState(r, this.now() - INTERP_DELAY);
@@ -608,7 +619,7 @@ class App {
     if (me && !me.dead && !frozen && wall - this.lastSend > 1 / 30) {
       this.lastSend = wall;
       this.send({ t: 'st', tp: this.seq, p: pack(me.pos), v: pack(me.vel), yaw: Math.round(me.yaw * 10) / 10,
-        pitch: Math.round(me.pitch * 10) / 10, cr: me.crouched ? 1 : 0, sl: me.sliding ? 1 : 0, dr: me.drawing ? 1 : 0, g: me.grounded ? 1 : 0, ad: me.aim > 0.5 ? 1 : 0 });
+        pitch: Math.round(me.pitch * 10) / 10, rl: Math.round(me.reloadProgress(now) * 100) / 100, sp: me.isSprinting() ? 1 : 0, cr: me.crouched ? 1 : 0, sl: me.sliding ? 1 : 0, dr: me.drawing ? 1 : 0, g: me.grounded ? 1 : 0, ad: me.aim > 0.5 ? 1 : 0 });
     }
 
     // View.
@@ -617,7 +628,11 @@ class App {
     const tt = now - INTERP_DELAY;
     for (const [id, r] of this.remotes) {
       const st = this.remoteState(r, tt);
-      if (st) R.placeChar(id, { pos: st.pos, yaw: st.yaw, pitch: st.pitch, crouched: st.cr, dead: st.dead, prot: st.pr, gun: st.w, col: st.col }, wall);
+      if (st) {
+        const W = st.w && this.T.Weapons[st.w];
+        R.placeChar(id, { pos: st.pos, yaw: st.yaw, pitch: st.pitch, crouched: st.cr, dead: st.dead, prot: st.pr, gun: st.w, col: st.col,
+          vel: st.vel, g: st.g, sl: st.sl, ad: st.ad, sp: st.sp, rl: st.rl, rlT: W ? W.Reload : 2 }, wall);
+      }
     }
     if (me) {
       // Smooth the eye when crouching / standing (UE FInterpTo speed 14).
@@ -632,7 +647,11 @@ class App {
       // Aiming down sights: zoom in and bring the gun to the centre.
       const zoom = 1 + (me.W.Zoom - 1) * me.aim;
       R.setZoom(this.T.FieldOfView, zoom);
-      R.setFirstPerson(me.weaponId, me.aim, this.myColor());
+      R.setFirstPerson(me.weaponId, me.aim, this.myColor(), {
+        dt, t: wall, speed: Math.hypot(me.vel.x, me.vel.y) / 100, vz: me.vel.z / 100, sprint: me.isSprinting() && me.grounded,
+        grounded: me.grounded, crouched: me.crouched, sliding: me.sliding, reload: me.reloadProgress(now), shot: me.lastShotTime,
+        yaw: me.yaw, pitch: me.pitch,
+      });
       R.setPreview(me.drawing ? me.drawRect() : null);
     }
     R.tickFx(wall);

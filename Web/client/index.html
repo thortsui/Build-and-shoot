@@ -79,6 +79,7 @@
   <div class="card">
     <p>點一下畫面繼續</p>
     <button id="btnResume" class="primary">繼續</button>
+    <button id="btnPauseSettings">設定（按鍵）</button>
     <button id="btnQuit" class="ghost">離開房間</button>
   </div>
 </section>
@@ -97,6 +98,39 @@
   <div class="pickTitle" id="deathPickTitle">下一條命用哪把槍？</div>
   <div class="gunpick small" id="deathGuns"></div>
   <button id="btnGo" class="primary hidden">出發</button>
+</section>
+
+<!-- Settings (gear button, top-right corner of the match screen) -->
+<button id="btnSettings" class="hidden" aria-label="設定" title="設定">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="3.6" stroke-dasharray="3.2 3.24"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>
+</button>
+<section id="settings" class="screen hidden overlay">
+  <div class="card wide">
+    <h2>設定</h2>
+    <p id="setMode" class="hint"></p>
+    <div id="setKeys">
+      <div class="pickTitle">按鍵設定：點一下動作，再按下新的按鍵或滑鼠按鍵</div>
+      <div id="bindList"></div>
+      <p class="hint">Esc 固定用來暫停；死亡時數字鍵 1～0、- 固定用來選槍。同一個按鍵只能給一個動作，重複時會自動互換。</p>
+      <button id="btnKeysReset">恢復預設按鍵</button>
+    </div>
+    <div id="setTouch">
+      <div class="pickTitle">觸控按鍵</div>
+      <p class="hint">可以拖動每個按鍵和移動搖桿的位置、調整大小（選取後用滑桿，或兩指縮放）和整體透明度。</p>
+      <button id="btnEditTouch">編輯按鍵位置</button>
+    </div>
+    <p id="setNote" class="hint"></p>
+    <button id="btnSettingsClose" class="primary">完成</button>
+  </div>
+</section>
+<section id="touchEdit" class="hidden">
+  <div id="teLayer"></div>
+  <div id="teBar">
+    <div class="teRow"><b id="teSel"></b><button id="teFlip" title="工具列移到另一邊">上／下</button></div>
+    <label class="teRow">大小 <input id="teSize" type="range" min="50" max="200" step="1"><span id="teSizeVal"></span></label>
+    <label class="teRow">透明度 <input id="teOpacity" type="range" min="15" max="100" step="1"><span id="teOpacityVal"></span></label>
+    <div class="teRow"><button id="teSave" class="primary">儲存</button><button id="teCancel">取消</button><button id="teReset" class="ghost">恢復預設</button></div>
+  </div>
 </section>
 
 <!-- Phone held upright -->

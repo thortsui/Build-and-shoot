@@ -11,6 +11,7 @@ import { rotAxes, dirFromRot, v3 } from './shared/math.js';
 import { moverTop, moverYaw } from './shared/maps.js';
 import { SHAPE } from './shared/tuning.js';
 import { PLAYER_COLORS, WEAPON_IDS } from './shared/weapons.js';
+import { AvatarKit, Avatar, FPArms, gunHandInfo } from './avatar.js';
 
 // Placeholder gun shapes until the Blender models (models/Guns.glb) exist: [length, height, width] in cm,
 // plus barrel length and magazine height. Origin = hand (grip); +x = muzzle direction.
@@ -234,6 +235,8 @@ export class Renderer {
     this.camera.add(fpGun);
     this.fpGun = fpGun;
     this.fpGunId = null;
+    this.avatarKit = this.avatarKit || new AvatarKit();
+    this.fpArms = new FPArms(this.avatarKit, this.camera, fpGun);
     try {
       const g = await loadGlb('models/Guns.glb');
       this.gunModels = g.scene;
@@ -296,19 +299,16 @@ export class Renderer {
   }
 
   // -------------------------------------------------------------------------------------------
-  // Characters (other players and bots): box body, sphere head, box gun — like the Unreal version
+  // Characters (other players and bots): low-poly soldier with a procedural rig (avatar.js)
   // -------------------------------------------------------------------------------------------
   charView(id) {
     let v = this.chars.get(id);
     if (!v) {
       const g = new THREE.Group();
-      const body = new THREE.Mesh(this.charGeo.box, this.charMat.body.clone());
-      const head = new THREE.Mesh(this.charGeo.sphere, this.charMat.head);
-      const gun = new THREE.Group();
-      for (const p of [body, head]) { p.castShadow = true; g.add(p); }
-      g.add(gun);
+      const avatar = new Avatar(this.avatarKit);
+      g.add(avatar.root);
       this.scene.add(g);
-      v = { g, body, head, gun, gunId: null, crouched: null };
+      v = { g, avatar, gun: avatar.gun, gunId: null, prevPos: null, prevT: null, dead: true };
       this.chars.set(id, v);
     }
     return v;
@@ -319,33 +319,38 @@ export class Renderer {
     if (v) { this.scene.remove(v.g); this.chars.delete(id); }
   }
 
-  /** s: { pos, yaw, crouched, dead, prot } */
+  /** s: { pos, yaw, pitch, crouched, dead, prot, gun, col, vel?, g?, sl?, ad?, sp?, rl?, rlT? } (UE units). t: seconds. */
   placeChar(id, s, t) {
     const v = this.charView(id);
     v.g.visible = !s.dead;
-    if (s.dead) return;
+    if (s.dead) { v.dead = true; return; }
+    if (v.dead) { v.avatar.reset(); v.prevPos = null; v.dead = false; } // fresh life: no blending from the old one
     v.g.position.copy(toThree(s.pos));
     v.g.rotation.set(0, (-s.yaw * Math.PI) / 180, 0);
-    if (v.crouched !== s.crouched) {
-      v.crouched = s.crouched;
-      const half = s.crouched ? SHAPE.crouchHalf : SHAPE.standHalf;
-      const neck = half - 2 * SHAPE.headRadius;
-      const bodyH = neck + half;
-      // In the group's local space: x = UE forward, y = up, z = UE right.
-      v.body.scale.set(0.34, bodyH / 100, 0.5);
-      v.body.position.set(0, (neck - half) / 200, 0);
-      v.head.position.set(0, (half - SHAPE.headRadius) / 100, 0);
-      v.gun.position.set(0.25, (neck - 30) / 100, 0.22);
-    }
     if (s.gun && v.gunId !== s.gun) {
-      v.gun.clear();
-      v.gun.add(this.gunMesh(s.gun, false));
+      v.avatar.setGun(s.gun, this.gunMesh(s.gun, false));
       v.gunId = s.gun;
     }
-    v.gun.rotation.set(0, 0, ((s.pitch || 0) * Math.PI) / 180 * 0.8);
-    const base = s.col != null && s.col >= 0 ? new THREE.Color(PLAYER_COLORS[s.col % 8]) : COLORS.body;
-    const pulse = s.prot ? 0.5 + 0.5 * Math.sin(t * 20) : 0;
-    v.body.material.color.copy(base).lerp(new THREE.Color(1, 1, 1), pulse * 0.8);
+    v.avatar.setColor(s.col != null && s.col >= 0 ? PLAYER_COLORS[s.col % 8] : 0xf26b1f);
+    // Velocity: sent by the server; otherwise from the interpolated motion.
+    let vel = s.vel;
+    if (!vel) {
+      const dt = v.prevT != null ? t - v.prevT : 0;
+      vel = v.prevPos && dt > 1e-3 ? v3((s.pos.x - v.prevPos.x) / dt, (s.pos.y - v.prevPos.y) / dt, (s.pos.z - v.prevPos.z) / dt) : v3();
+    }
+    v.prevPos = { x: s.pos.x, y: s.pos.y, z: s.pos.z };
+    v.prevT = t;
+    const half = s.crouched ? SHAPE.crouchHalf : SHAPE.standHalf;
+    v.avatar.update({
+      vel, yaw: s.yaw, pitch: s.pitch, cr: s.crouched, sl: s.sl, g: s.g, ad: s.ad, sp: s.sp, rl: s.rl, rlT: s.rlT,
+      prot: s.prot, feetY: (s.pos.z - half) / 100,
+    }, v.g.position.y, t);
+  }
+
+  /** A remote character fired (recoil kick). */
+  charFired(id) {
+    const v = this.chars.get(id);
+    if (v) v.avatar.fired();
   }
 
   // -------------------------------------------------------------------------------------------
@@ -450,6 +455,7 @@ export class Renderer {
           }
         });
         obj.userData.sightY = sight;
+        obj.userData.hands = gunHandInfo(id, obj);
       } else {
         const [L, H, W, barrel, mag] = GUN_SHAPES[id] || GUN_SHAPES.AR;
         obj = new THREE.Group();
@@ -470,6 +476,7 @@ export class Renderer {
           obj.add(m);
         }
         obj.userData.length = L / 100 - 0.08;
+        obj.userData.hands = gunHandInfo(id, obj);
       }
       obj.traverse((o) => { if (o.isMesh) { o.castShadow = !firstPerson; } });
       if (obj.userData.length == null) {
@@ -484,23 +491,29 @@ export class Renderer {
     return c;
   }
 
-  /** First-person gun: hip position, or centred under the eye while aiming. */
-  setFirstPerson(id, aim, col) {
+  /**
+   * First-person gun and arms: hip position, or centred under the eye while aiming, plus motion
+   * (bob, sway, sprint, jump/land, recoil, reload). st: see FPArms.update (optional).
+   */
+  setFirstPerson(id, aim, col, st) {
     if (this.fpGunId !== id) {
       this.fpGun.clear();
       this.fpGunObj = this.gunMesh(id, true);
       this.fpGun.add(this.fpGunObj);
       this.fpGunId = id;
+      this.fpArms.setGun(id, this.fpGunObj);
     }
+    this.fpArms.setColor(PLAYER_COLORS[(col || 0) % 8]);
     // Models (Guns.glb) are life-size: hold them further out than the old placeholder blocks.
     // While aiming, the top of the gun (iron sights / scope) lines up with the eye.
     const real = this.fpGunObj && this.fpGunObj.userData.sightY != null;
-    const hip = real ? new THREE.Vector3(0.13, -0.15, -0.3) : new THREE.Vector3(0.13, -0.13, -0.17);
+    const hip = real ? new THREE.Vector3(0.14, -0.135, -0.36) : new THREE.Vector3(0.13, -0.13, -0.17);
     const ads = real ? new THREE.Vector3(0, -this.fpGunObj.userData.sightY + 0.004, -0.32) : new THREE.Vector3(0, -0.075, -0.15);
-    this.fpGun.position.lerpVectors(hip, ads, aim);
-    // Sniper and marksman rifle: hide the gun when fully scoped (the HUD draws the scope).
-    this.fpGun.visible = this.fpGunVisible && !((id === 'Sniper' || id === 'DMR') && aim > 0.95);
-    void col;
+    this.fpArms.update({ hip, ads }, aim, st || {});
+    // Sniper and marksman rifle: hide the gun and arms when fully scoped (the HUD draws the scope).
+    const show = this.fpGunVisible && !((id === 'Sniper' || id === 'DMR') && aim > 0.95);
+    this.fpGun.visible = show;
+    this.fpArms.setVisible(show);
   }
 
   setZoom(hfov, zoom) {
@@ -528,6 +541,7 @@ export class Renderer {
     this.camera.lookAt(p.x + d.x, p.y + d.z, p.z + d.y);
     this.fpGunVisible = showGun;
     this.fpGun.visible = showGun;
+    if (this.fpArms) this.fpArms.setVisible(showGun);
     if (this.sky) this.sky.position.copy(p);
   }
 

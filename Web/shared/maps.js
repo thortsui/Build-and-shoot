@@ -105,13 +105,25 @@ class MapBuilder {
     }
   }
 
-  buildClouds(count, minD, maxD) {
+  /** scatter() for pure decoration that must stay outside the fence: an item whose footprint (half width `half`
+   *  cm at scale 1) would reach inside the 26 m square is pushed straight outward. */
+  scatterOut(mesh, count, minD, maxD, minS, maxS, R, half, faceCentre = false, yawOffset = 0) {
+    const first = this.visuals.length;
+    this.scatter(mesh, count, minD, maxD, minS, maxS, R, faceCentre, yawOffset);
+    for (const v of this.visuals.slice(first)) {
+      const need = HALF_SIZE + 150 + half * v.scale[0];
+      const m = Math.max(Math.abs(v.loc.x), Math.abs(v.loc.y));
+      if (m < need) v.loc = v3(v.loc.x * need / m, v.loc.y * need / m, v.loc.z);
+    }
+  }
+
+  buildClouds(count, minD, maxD, tint = WHITE) {
     const R = seeded(777);
-    this.setMat('SM_CandyCloud', WHITE, { selfLit: 0.6, roughness: 0.9 });
+    this.setMat('SM_CandyCloud', tint, { selfLit: 0.6, roughness: 0.9 });
     for (let i = 0; i < count; i++) {
       const a = (2 * Math.PI * (i + R.range(-0.3, 0.3))) / count;
       const d = R.range(minD, maxD);
-      this.place('SM_CandyCloud', v3(Math.cos(a) * d, Math.sin(a) * d, R.range(2800, 5500)), [0, R.range(0, 360), 0], R.range(2.5, 5), WHITE, false);
+      this.place('SM_CandyCloud', v3(Math.cos(a) * d, Math.sin(a) * d, R.range(2800, 5500)), [0, R.range(0, 360), 0], R.range(2.5, 5), tint, false);
     }
   }
 
@@ -134,7 +146,14 @@ const yFacingCentre = (x, y) => Math.atan2(-y, -x) / DEG - 90;
 function buildCandy(m) {
   const cakeR = 450, cakeH = 150, blockHalf = 300, blockH = 300, blockC = 1700;
   const shuttleY = 1850, shuttleEndX = blockC - blockHalf - 150, liftY = shuttleEndX;
-  m.buildFloor('SM_CandyTile', (X, Y) => ((X + Y) % 2 ? 0xffd3e6 : 0xfff1d6), noSkip);
+  // Look (2026-11-28, Tools/Art/Refs/map_Candy.png): warm cream checker crossed by pastel candy bands.
+  const candyFloor = (X, Y) => {
+    if (X - Y === 0) return (X % 2 ? 0xffaecb : 0xffbdd5);   // pink diagonal
+    if (X + Y === 9) return (X % 2 ? 0xc9b0ff : 0xd5c0ff);   // lilac diagonal
+    if (X === 0 || X === 9 || Y === 0 || Y === 9) return ((X + Y) % 2 ? 0xbfe8ae : 0xcdeebe); // mint border
+    return (X + Y) % 2 ? 0xffd9bd : 0xffe6d0;                // peach cream
+  };
+  m.buildFloor('SM_CandyTile', candyFloor, noSkip);
   m.buildFence('SM_CandyFence');
 
   m.place('SM_CandyCake', v3());
@@ -162,8 +181,10 @@ function buildCandy(m) {
   m.addMover('SM_CandyBiscuit', v3(-shuttleEndX, shuttleY, blockH), v3(shuttleEndX, shuttleY, blockH), 8, 2.5, 0);
   m.addMover('SM_CandyBiscuit', v3(shuttleEndX, -shuttleY, blockH), v3(-shuttleEndX, -shuttleY, blockH), 8, 2.5, 0);
 
+  const GUM = [0xff8f8f, 0xc9a2ff, 0x8fe3b0, 0xffd36b, 0x8fd3ff, 0xff9fd0];
+  let gi = 0;
   for (const p of [v3(900, 900, 0), v3(-900, 900, 0), v3(900, -900, 0), v3(-900, -900, 0)]) {
-    m.place('SM_CandyGumdrop', p, [0, p.x * 0.03, 0]);
+    m.place('SM_CandyGumdrop', p, [0, p.x * 0.03, 0], 1, GUM[gi++ % GUM.length]);
     m.blockCylinder(p, 95, 100);
   }
   for (const s of [1, -1]) {
@@ -178,10 +199,11 @@ function buildCandy(m) {
   }
 
   const R = seeded(20261116);
-  m.buildGround(0x9be8c4);
+  m.buildGround(0xf7dcc4);
+  const HILLS = [0xbfeec8, 0xe3d2ff, 0xffd2e2, 0xc8ecff];
   for (let i = 0; i < 16; i++) {
     const a = (2 * Math.PI * (i + R.range(-0.3, 0.3))) / 16, d = R.range(6500, 11000);
-    m.place('SM_CandyHill', v3(Math.cos(a) * d, Math.sin(a) * d, -10), [0, R.range(0, 360), 0], [R.range(1.2, 2.4), R.range(1.2, 2.4), R.range(0.8, 1.8)]);
+    m.place('SM_CandyHill', v3(Math.cos(a) * d, Math.sin(a) * d, -10), [0, R.range(0, 360), 0], [R.range(1.2, 2.4), R.range(1.2, 2.4), R.range(0.8, 1.8)], HILLS[i % 4]);
   }
   const tall = ['SM_CandyLollipop', 'SM_CandyLollipop2', 'SM_CandyIceCream'];
   for (let i = 0; i < 18; i++) {
@@ -194,9 +216,19 @@ function buildCandy(m) {
   }
   for (let i = 0; i < 14; i++) {
     const a = (2 * Math.PI * (i + R.range(-0.4, 0.4))) / 14, d = R.range(2900, 3500);
-    m.place(i % 2 ? 'SM_CandyGumdrop' : 'SM_CandyCupcake', v3(Math.cos(a) * d, Math.sin(a) * d, 0), [0, R.range(0, 360), 0], R.range(1.5, 2.8));
+    m.place(i % 2 ? 'SM_CandyGumdrop' : 'SM_CandyCupcake', v3(Math.cos(a) * d, Math.sin(a) * d, 0), [0, R.range(0, 360), 0], R.range(1.5, 2.8),
+      i % 2 ? GUM[gi++ % GUM.length] : WHITE);
+  }
+  // Gumdrop clusters just outside the fence corners (decoration only: no collision).
+  for (const [cx, cy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    for (let j = 0; j < 4; j++) {
+      const p = v3(cx * (3000 + R.range(0, 800)), cy * (3000 + R.range(0, 800)), 0);
+      m.place('SM_CandyGumdrop', p, [0, R.range(0, 360), 0], R.range(1.2, 2.6), GUM[gi++ % GUM.length]);
+    }
   }
   m.buildClouds(16, 7000, 16000);
+  Object.assign(m.look, { sun: [-50, 35, 0], sunIntensity: 9, sunColor: [1, 0.94, 0.86], skyIntensity: 2.3,
+    skyLuminance: [1.6, 1.8, 2.2], fogColor: 0xffe7dc, fogDensity: 0.011, saturation: 1.1, exposureBias: 0.4 });
 
   m.probe('cake top is 1.5 m', 250, -50, 150);
   m.probe('cake ramp halfway is 0.75 m', 730, 0, 75, true);
@@ -210,8 +242,9 @@ function buildCandy(m) {
 // 玩具積木房 Toy Room
 // =====================================================================================================
 function buildToy(m) {
-  const mats = [0xffa3a3, 0xa3d4ff, 0xffe39a, 0xa8ecb9];
-  m.buildFloor('SM_ToyTile', (X, Y) => mats[(X + 2 * Y) % 4], noSkip);
+  // Look (2026-11-28, map_Toy.png): play mat in four primary-colour quadrants, two shades each.
+  const quad = [[0x6f9fe8, 0x6493dc], [0xffd65a, 0xf7cb48], [0x6fcf7d, 0x62c271], [0xf47c70, 0xea6d61]];
+  m.buildFloor('SM_ToyTile', (X, Y) => quad[(X < 5 ? 0 : 1) + (Y < 5 ? 0 : 2)][(X + Y) % 2], noSkip);
   m.buildFence('SM_ToyFence');
 
   m.place('SM_ToyBase', v3());
@@ -253,7 +286,7 @@ function buildToy(m) {
   }
 
   const R = seeded(42);
-  m.buildGround(0xe8bd86);
+  m.buildGround(0xd9a86c);
   for (let i = 0; i < 5; i++) {
     const t = -8000 + 4000 * i;
     m.place('SM_ToyRoomWall', v3(10000, t, 0), [0, 180, 0], 2);
@@ -274,9 +307,17 @@ function buildToy(m) {
   m.scatter('SM_ToyCubeA', 6, 3000, 6500, 2, 4, R);
   m.scatter('SM_ToyCubeB', 6, 3000, 6500, 2, 4, R);
   m.scatter('SM_ToyCubeC', 6, 3000, 6500, 2, 4, R);
+  // Extra toys on the floor outside the mat (decoration only: no collision).
+  m.scatterOut('SM_ToyCarRed', 4, 3200, 6000, 1.6, 2.4, R, 110);
+  m.scatterOut('SM_ToyCarBlue', 4, 3200, 6000, 1.6, 2.4, R, 110);
+  m.scatterOut('SM_ToySpinTop', 5, 3200, 6000, 1.5, 2.5, R, 100);
+  m.scatterOut('SM_ToyGears', 5, 3000, 5500, 1.5, 2.5, R, 170);
+  m.place('SM_ToyHouse', v3(3300, 5200, 0), [0, yFacingCentre(3300, 5200), 0], 1.5);
+  m.place('SM_ToyHouse', v3(-5600, -3000, 0), [0, yFacingCentre(-5600, -3000), 0], 1.3);
   m.buildClouds(10, 12000, 20000);
 
-  Object.assign(m.look, { sun: [-55, 120, 0], fogColor: 0xe8f0ff, fogDensity: 0.008, saturation: 1.15 });
+  Object.assign(m.look, { sun: [-48, 120, 0], sunIntensity: 9, sunColor: [1, 0.9, 0.76], skyLuminance: [1.6, 1.75, 2.1],
+    fogColor: 0xf6e8d6, fogDensity: 0.008, saturation: 1.15, exposureBias: 0.35 });
 
   m.probe('centre brick top is 1.5 m', 280, -280, 150);
   m.probe('top brick is 3 m', 0, 0, 300);
@@ -291,8 +332,12 @@ function buildToy(m) {
 // =====================================================================================================
 function buildIce(m) {
   const isLake = (X, Y) => X >= 3 && X <= 6 && Y >= 3 && Y <= 6;
-  m.buildFloor('SM_IceTile', (X, Y) => (isLake(X, Y) ? 0xa6dcff : (X + Y) % 2 ? 0xffffff : 0xe9f3ff), noSkip);
-  m.setMat('SM_IceTile', 0xa6dcff, { roughness: 0.08 });
+  // Look (2026-11-28, map_Ice.png): snow with faint blue drifts, teal frozen pond in the middle.
+  const LAKE = 0x7cc8c8, LAKE2 = 0x8cd2d0;
+  m.buildFloor('SM_IceTile', (X, Y) => (isLake(X, Y) ? ((X + Y) % 2 ? LAKE : LAKE2)
+    : (X * 7 + Y * 3) % 5 === 0 ? 0xdcedf8 : (X + Y) % 2 ? 0xffffff : 0xeff6fc), noSkip);
+  m.setMat('SM_IceTile', LAKE, { roughness: 0.08 });
+  m.setMat('SM_IceTile', LAKE2, { roughness: 0.08 });
   m.buildFence('SM_IceFence');
 
   m.place('SM_IceCrystals', v3());
@@ -333,10 +378,14 @@ function buildIce(m) {
   m.scatter('SM_IceCrystals', 8, 3200, 5000, 2.5, 4.5, R);
   m.scatter('SM_IceSnowman', 5, 3300, 4500, 2.5, 3.5, R, true, 90);
   m.scatter('SM_IceIgloo', 4, 4500, 6000, 1.5, 2.2, R);
+  // Snowy boulders and lookout towers outside the wall (decoration only: no collision).
+  m.scatterOut('SM_IceRock', 12, 2900, 6000, 1.2, 2.6, R, 150);
+  m.place('SM_IceTower', v3(3400, 3900, 0), [0, yFacingCentre(3400, 3900), 0], 1.4);
+  m.place('SM_IceTower', v3(-4200, -3300, 0), [0, yFacingCentre(-4200, -3300), 0], 1.4);
   m.buildClouds(14, 8000, 16000);
 
-  Object.assign(m.look, { sun: [-38, -40, 0], sunIntensity: 9, sunColor: [0.96, 0.98, 1], skyIntensity: 2.4,
-    skyLuminance: [1.6, 1.8, 2.3], fogColor: 0xdcefff, fogDensity: 0.02, saturation: 1.05, exposureBias: 0.6 });
+  Object.assign(m.look, { sun: [-40, -40, 0], sunIntensity: 8.5, sunColor: [0.97, 0.98, 1], skyIntensity: 2.4,
+    skyLuminance: [1.5, 1.8, 2.3], fogColor: 0xe2f1fb, fogDensity: 0.018, saturation: 1.05, exposureBias: 0.55 });
 
   m.probe('lake is walkable at ground level', -500, 300, 0);
   m.probe('north plateau top is 2 m', 0, 1600, 200);
@@ -350,7 +399,7 @@ function buildIce(m) {
 function buildBeach(m) {
   const poolHalf = 500, poolDepth = 40, H = HALF_SIZE;
   const isPool = (X, Y) => (X === 4 || X === 5) && (Y === 4 || Y === 5);
-  m.buildFloor('SM_BeachTile', (X, Y) => ((X + Y) % 2 ? 0xffe6b3 : 0xfcd99c), isPool, false);
+  m.buildFloor('SM_BeachTile', (X, Y) => ((X + Y) % 2 ? 0xf6d58e : 0xefca7c), isPool, false);
   m.blockBox(v3(0, (H + poolHalf) / 2, -50), v3(2 * H, H - poolHalf, 100));
   m.blockBox(v3(0, -(H + poolHalf) / 2, -50), v3(2 * H, H - poolHalf, 100));
   m.blockBox(v3((H + poolHalf) / 2, 0, -50), v3(H - poolHalf, 2 * poolHalf, 100));
@@ -401,12 +450,12 @@ function buildBeach(m) {
 
   const R = seeded(99);
   {
-    const G = 5500, top = -5, sand = 0xffe3a8;
+    const G = 5500, top = -5, sand = 0xf0cc84;
     m.slabs.push({ c: v3(0, (G + poolHalf) / 2, top - 100), size: v3(2 * G, G - poolHalf, 200), color: sand, rough: 0.8, shadow: true });
     m.slabs.push({ c: v3(0, -(G + poolHalf) / 2, top - 100), size: v3(2 * G, G - poolHalf, 200), color: sand, rough: 0.8, shadow: true });
     m.slabs.push({ c: v3((G + poolHalf) / 2, 0, top - 100), size: v3(G - poolHalf, 2 * poolHalf, 200), color: sand, rough: 0.8, shadow: true });
     m.slabs.push({ c: v3(-(G + poolHalf) / 2, 0, top - 100), size: v3(G - poolHalf, 2 * poolHalf, 200), color: sand, rough: 0.8, shadow: true });
-    m.slabs.push({ c: v3(0, 0, -160), size: v3(80000, 80000, 200), color: 0x3cc3ee, rough: 0.05, shadow: false });
+    m.slabs.push({ c: v3(0, 0, -160), size: v3(80000, 80000, 200), color: 0x35c3d8, rough: 0.05, shadow: false });
   }
   m.scatter('SM_BeachPalm', 22, 3000, 5200, 1, 1.6, R);
   m.scatter('SM_BeachUmbrella', 8, 2900, 4800, 1.5, 2.2, R);
@@ -416,10 +465,15 @@ function buildBeach(m) {
   m.scatter('SM_BeachIsland', 6, 14000, 22000, 1.5, 3, R, false, 0, -80);
   m.place('SM_BeachLighthouse', v3(-4800, 3800, 0), [0, 0, 0], 1.3);
   m.place('SM_BeachRaft', v3(7000, 1500, -40), [0, 20, 0], 1.5);
+  // Rocks, stilt huts, crates and driftwood outside the fence (decoration only: no collision).
+  m.scatterOut('SM_BeachRock', 12, 2900, 5300, 0.9, 1.8, R, 160);
+  m.scatterOut('SM_BeachCrates', 4, 3000, 4600, 1, 1.2, R, 160);
+  m.scatterOut('SM_BeachLogs', 4, 3000, 4800, 1, 1.3, R, 150);
+  for (const [x, y] of [[3600, 3400], [-3800, -3500], [4300, -1200]]) m.place('SM_BeachHut', v3(x, y, 0), [0, yFacingCentre(x, y), 0], 1.2);
   m.buildClouds(16, 8000, 18000);
 
-  Object.assign(m.look, { sun: [-60, 200, 0], sunIntensity: 10, skyLuminance: [1.5, 1.8, 2.3], fogColor: 0xd5f3ff,
-    fogDensity: 0.006, saturation: 1.18, exposureBias: 0.3 });
+  Object.assign(m.look, { sun: [-55, 200, 0], sunIntensity: 10, sunColor: [1, 0.95, 0.85], skyLuminance: [1.5, 1.85, 2.3],
+    fogColor: 0xdff4fb, fogDensity: 0.006, saturation: 1.15, exposureBias: 0.3 });
 
   m.probe('pool floor is 40 cm down', 0, 300, -40);
   m.probe('tower top is 3 m', 1800, -150, 300);
@@ -433,7 +487,13 @@ function buildBeach(m) {
 // 蒸氣齒輪工廠 Steam Gear Factory
 // =====================================================================================================
 function buildFactory(m) {
-  m.buildFloor('SM_FacTile', (X, Y) => ((X + Y) % 2 ? 0xa7b1bc : 0x96a1ad), noSkip);
+  // Look (2026-11-28, map_Factory.png): weathered concrete yard; tiles turned 0/90/180/270 deg so the grime
+  // patches do not repeat. Same floor collision box as buildFloor (it is called with every tile skipped).
+  m.buildFloor('SM_FacTile', () => WHITE, () => true);
+  for (let X = 0; X < 10; X++) for (let Y = 0; Y < 10; Y++) {
+    const tint = (X * 3 + Y * 5) % 7 === 0 ? 0x9c917f : (X + Y) % 2 ? 0xb4aa98 : 0xaa9f8d;
+    m.place('SM_FacTile', v3(-HALF_SIZE + 500 * (X + 0.5), -HALF_SIZE + 500 * (Y + 0.5), 0), [0, 90 * ((X * 7 + Y * 3) % 4), 0], 1, tint);
+  }
   m.buildFence('SM_FacFence');
 
   m.addTurntable('SM_FacGearPlatform', v3(), 450, 100, 12);
@@ -475,7 +535,7 @@ function buildFactory(m) {
   }
 
   const R = seeded(5);
-  m.buildGround(0xc7b39a);
+  m.buildGround(0xae9f88);
   m.scatter('SM_FacShed', 10, 4000, 7500, 1, 1.5, R, true, 90);
   m.setMat('SM_FacSteam', WHITE, { selfLit: 0.5, roughness: 0.9 });
   for (let i = 0; i < 7; i++) {
@@ -491,10 +551,13 @@ function buildFactory(m) {
   }
   m.scatter('SM_FacCrate', 14, 2900, 4200, 1.5, 3, R);
   m.scatter('SM_FacBarrel', 10, 2900, 4200, 1.5, 2.5, R);
-  m.buildClouds(12, 9000, 18000);
+  // Storage tanks and pallet stacks outside the fence (decoration only: no collision).
+  m.scatterOut('SM_FacTank', 5, 3300, 4600, 1, 1.3, R, 310, true, 0);
+  m.scatterOut('SM_FacPallets', 8, 2900, 4300, 1.3, 2, R, 70);
+  m.buildClouds(12, 9000, 18000, 0xf6e8d4);
 
-  Object.assign(m.look, { sun: [-30, 70, 0], sunIntensity: 8, sunColor: [1, 0.83, 0.62], skyIntensity: 1.9,
-    skyLuminance: [1.8, 1.5, 1.3], fogColor: 0xffd6ad, fogDensity: 0.016, saturation: 1.1, exposureBias: 0.5 });
+  Object.assign(m.look, { sun: [-40, 60, 0], sunIntensity: 8.5, sunColor: [1, 0.9, 0.76], skyIntensity: 2.1,
+    skyLuminance: [1.5, 1.8, 2.2], fogColor: 0xe4e9e6, fogDensity: 0.012, saturation: 1.08, exposureBias: 0.45 });
 
   m.probe('gear platform top is 1 m', 200, 100, 100);
   m.probe('gear ramp halfway is 0.5 m', 680, 0, 50, true);

@@ -244,6 +244,8 @@ export class Room {
     ch.drawing = !!s.dr;
     ch.grounded = !!s.g;
     ch.aim = s.ad ? 1 : 0;
+    c.netReload = Math.max(0, Math.min(1, +s.rl || 0)); // animation only (reload gesture on other screens)
+    c.netSprint = !!s.sp;
     c.lastStateAt = this.clock();
   }
 
@@ -416,6 +418,10 @@ export class Room {
         id: ch.id, p: pack(ch.pos), y: r1(ch.yaw), pi: r1(ch.pitch), cr: ch.crouched ? 1 : 0, sl: ch.sliding ? 1 : 0,
         dr: ch.drawing ? 1 : 0, dead: ch.dead ? 1 : 0, pr: ch.isSpawnProtected(mt) ? 1 : 0, hp: Math.max(0, Math.round(ch.health)),
         fire: ch.wantsFire ? 1 : 0, w: c.gun, col: c.color, ad: ch.aim > 0.5 ? 1 : 0,
+        // For the character animation on the other screens: velocity, on the ground, sprinting, reload progress.
+        v: [Math.round(ch.vel.x), Math.round(ch.vel.y), Math.round(ch.vel.z)], g: ch.grounded ? 1 : 0,
+        sp: (c.human ? c.netSprint : ch.isSprinting()) ? 1 : 0,
+        rl: c.human ? (c.netReload || 0) : Math.round(ch.reloadProgress(mt) * 100) / 100,
       });
     }
     this.broadcast({ t: 'snap', mt: Math.round(mt * 1000) / 1000, c: list });

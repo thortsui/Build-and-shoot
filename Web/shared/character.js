@@ -113,8 +113,16 @@ export class Character {
     this.trigger = true;
   }
   inputStopFire() { this.wantsFire = false; }
-  /** Hold to aim down sights. */
-  inputAim(held) { this.aimHeld = held; }
+  /**
+   * Aim down sights on/off (user decision 2026-11-28: a toggle). aimHeld is the toggle state: sprinting,
+   * sliding and drawing only lower the gun for a while (aimPaused), and it comes back up afterwards.
+   * Only death (spawn) really turns it off. Bots never aim, so they are unaffected.
+   */
+  inputAim(on) { this.aimHeld = !!on; }
+  inputToggleAim() { if (!this.dead) this.aimHeld = !this.aimHeld; }
+  /** The aim toggle is on but temporarily lowered (sprint / slide / drawing a wall). */
+  aimPaused() { return this.aimHeld && !this.canAim(); }
+  canAim() { return this.aimHeld && !this.drawing && !this.sliding && !this.isSprinting(); }
   inputDrawWall(now) {
     if (this.dead) return null;
     if (!this.drawing) {
@@ -153,7 +161,7 @@ export class Character {
     this.world = world; // wall drawing snaps its points to what the crosshair hits
     if (this.dead) return;
     this.updateMovementState(now, world);
-    const canAim = this.aimHeld && !this.drawing && !this.sliding;
+    const canAim = this.canAim();
     const rate = dt / Math.max(0.01, this.T.AdsTime ?? 0.15);
     this.aim = clamp(this.aim + (canAim ? rate : -rate), 0, 1);
     this.tickWeapon(now);
@@ -179,7 +187,7 @@ export class Character {
   }
 
   isSprinting() {
-    return this.sprintHeld && this.move.y > 0.1 && !this.wantsFire && !this.aimHeld && !this.crouched && !this.drawing && !this.sliding;
+    return this.sprintHeld && this.move.y > 0.1 && !this.wantsFire && !this.crouched && !this.drawing && !this.sliding;
   }
 
   maxSpeed() {
